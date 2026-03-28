@@ -12,9 +12,13 @@
         .rotate-icon { transition: transform 0.3s ease; }
         .is-active .rotate-icon { transform: rotate(90deg); }
         .is-active .accordion-content { max-height: 10000px; padding-bottom: 2rem; }
+        
+        /* Animaciones para el Modal */
+        #stratumModal.show { opacity: 1; pointer-events: auto; }
+        #stratumModal.show #stratumModalContent { transform: scale(1); }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800">
+<body class="bg-slate-50 text-slate-800 overflow-x-hidden">
 
     <div class="min-h-screen p-4 md:p-8">
         <!-- Header -->
@@ -46,45 +50,61 @@
             </div>
         </header>
 
-        <!-- Sección de Explicación de Estratos -->
+        <!-- Sección de Explicación de Estratos (AHORA INTERACTIVA) -->
         <section class="max-w-7xl mx-auto mb-8">
             <div class="bg-orange-600 p-1 text-center rounded-t-[2rem]">
                 <h2 class="text-white font-black text-sm uppercase tracking-[0.2em] py-2">Definición de Estratos</h2>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 bg-white p-6 rounded-b-[2rem] shadow-sm border border-slate-100">
-                <div class="flex flex-col p-4 rounded-2xl border-2 border-sky-100 bg-sky-50/30">
-                    <div class="bg-sky-500 text-white text-[10px] font-black py-1 px-3 rounded-md self-start mb-3 uppercase tracking-tighter">Estrato I</div>
+                <!-- Tarjeta Estrato 1 -->
+                <div onclick="openStratumModal(1)" class="group flex flex-col p-4 rounded-2xl border-2 border-sky-100 bg-sky-50/30 cursor-pointer hover:shadow-lg hover:border-sky-300 hover:bg-sky-50 transition-all transform hover:-translate-y-1 relative">
+                    <div class="bg-sky-500 text-white text-[10px] font-black py-1 px-3 rounded-md self-start mb-3 uppercase tracking-tighter shadow-sm">Estrato I</div>
                     <h4 class="font-black text-slate-800 text-xs mb-2 uppercase tracking-tight">No Receptivo</h4>
                     <div class="flex-grow space-y-2 text-[10px] text-slate-500 font-medium">
                         <p>• Sin especies primarias de anofelinos.</p>
                         <p>• Sin riesgo de transmisión.</p>
                     </div>
+                    <div class="mt-4 flex justify-end items-center text-[9px] font-black text-sky-600 opacity-0 group-hover:opacity-100 transition-opacity uppercase tracking-widest">
+                        Ver Unidades <svg class="w-3 h-3 ml-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                    </div>
                 </div>
-                <div class="flex flex-col p-4 rounded-2xl border-2 border-yellow-100 bg-yellow-50/30">
-                    <div class="bg-yellow-500 text-white text-[10px] font-black py-1 px-3 rounded-md self-start mb-3 uppercase tracking-tighter">Estrato II</div>
+                <!-- Tarjeta Estrato 2 -->
+                <div onclick="openStratumModal(2)" class="group flex flex-col p-4 rounded-2xl border-2 border-yellow-100 bg-yellow-50/30 cursor-pointer hover:shadow-lg hover:border-yellow-300 hover:bg-yellow-50 transition-all transform hover:-translate-y-1 relative">
+                    <div class="bg-yellow-500 text-white text-[10px] font-black py-1 px-3 rounded-md self-start mb-3 uppercase tracking-tighter shadow-sm">Estrato II</div>
                     <h4 class="font-black text-slate-800 text-xs mb-2 uppercase tracking-tight">Receptivo No Vulnerable</h4>
                     <div class="flex-grow space-y-2 text-[10px] text-slate-600 font-medium">
                         <p>• Presencia de anofelinos.</p>
                         <p>• Sin casos registrados.</p>
                         <p class="font-bold text-yellow-700 text-[9px]">Autóctonos: No, Importados: No</p>
                     </div>
+                    <div class="mt-4 flex justify-end items-center text-[9px] font-black text-yellow-600 opacity-0 group-hover:opacity-100 transition-opacity uppercase tracking-widest">
+                        Ver Unidades <svg class="w-3 h-3 ml-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                    </div>
                 </div>
-                <div class="flex flex-col p-4 rounded-2xl border-2 border-red-100 bg-red-50/30">
-                    <div class="bg-red-600 text-white text-[10px] font-black py-1 px-3 rounded-md self-start mb-3 uppercase tracking-tighter">Estrato III</div>
+                <!-- Tarjeta Estrato 3 -->
+                <div onclick="openStratumModal(3)" class="group flex flex-col p-4 rounded-2xl border-2 border-red-100 bg-red-50/30 cursor-pointer hover:shadow-lg hover:border-red-300 hover:bg-red-50 transition-all transform hover:-translate-y-1 relative">
+                    <div class="bg-red-600 text-white text-[10px] font-black py-1 px-3 rounded-md self-start mb-3 uppercase tracking-tighter shadow-sm">Estrato III</div>
                     <h4 class="font-black text-slate-800 text-xs mb-2 uppercase tracking-tight">Riesgo Importación</h4>
                     <div class="flex-grow space-y-2 text-[10px] text-slate-600 font-medium">
                         <p>• Casos importados presentes.</p>
                         <p>• Sin casos autóctonos.</p>
                         <p>• Presencia de anofelinos.</p>
                     </div>
+                    <div class="mt-4 flex justify-end items-center text-[9px] font-black text-red-600 opacity-0 group-hover:opacity-100 transition-opacity uppercase tracking-widest">
+                        Ver Unidades <svg class="w-3 h-3 ml-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                    </div>
                 </div>
-                <div class="flex flex-col p-4 rounded-2xl border-2 border-slate-200 bg-slate-50/30">
-                    <div class="bg-slate-800 text-white text-[10px] font-black py-1 px-3 rounded-md self-start mb-3 uppercase tracking-tighter">Estrato IV</div>
+                <!-- Tarjeta Estrato 4 -->
+                <div onclick="openStratumModal(4)" class="group flex flex-col p-4 rounded-2xl border-2 border-slate-200 bg-slate-50/30 cursor-pointer hover:shadow-lg hover:border-slate-300 transition-all transform hover:-translate-y-1 relative">
+                    <div class="bg-slate-800 text-white text-[10px] font-black py-1 px-3 rounded-md self-start mb-3 uppercase tracking-tighter shadow-sm">Estrato IV</div>
                     <h4 class="font-black text-slate-800 text-xs mb-2 uppercase tracking-tight">Casos Autóctonos</h4>
                     <div class="flex-grow space-y-2 text-[10px] text-slate-600 font-medium">
                         <p>• Casos autóctonos confirmados.</p>
                         <p>• Transmisión local activa.</p>
                         <p>• Presencia de anofelinos.</p>
+                    </div>
+                    <div class="mt-4 flex justify-end items-center text-[9px] font-black text-slate-600 opacity-0 group-hover:opacity-100 transition-opacity uppercase tracking-widest">
+                        Ver Unidades <svg class="w-3 h-3 ml-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
                     </div>
                 </div>
             </div>
@@ -119,8 +139,28 @@
             </div>
         </section>
 
-        <!-- Directorio Municipal -->
+        <!-- Directorio Municipal Original (Mantenido intacto por abecedario) -->
         <main id="municipioList" class="max-w-7xl mx-auto space-y-3 pb-20"></main>
+    </div>
+
+    <!-- MODAL DE ESTRATOS (Ventana Pestaña) -->
+    <div id="stratumModal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex justify-center items-center p-4 opacity-0 pointer-events-none transition-opacity duration-300">
+        <div id="stratumModalContent" class="bg-white rounded-[2rem] w-full max-w-5xl max-h-[90vh] flex flex-col shadow-2xl transform scale-95 transition-transform duration-300">
+            <!-- Header del Modal -->
+            <div class="p-6 md:px-8 border-b border-slate-100 flex justify-between items-center bg-white rounded-t-[2rem] shrink-0">
+                <div>
+                    <h2 class="text-2xl font-black text-slate-800 leading-none uppercase tracking-tight" id="modalTitle">Unidades Estrato</h2>
+                    <p id="modalSubtitle" class="text-[10px] text-slate-400 font-black mt-2 uppercase tracking-widest"></p>
+                </div>
+                <button onclick="closeStratumModal()" class="w-10 h-10 bg-slate-50 text-slate-400 rounded-xl flex items-center justify-center hover:bg-slate-900 hover:text-white transition-all">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+            <!-- Cuerpo del Modal (Contenedor con Scroll) -->
+            <div class="p-6 md:p-8 overflow-y-auto bg-slate-50/50 rounded-b-[2rem]" id="modalBody">
+                <!-- El contenido se inyecta por JavaScript -->
+            </div>
+        </div>
     </div>
 
     <script>
@@ -542,7 +582,80 @@ Santiago,C.S.R. LA BOCA,2`;
             document.getElementById('statMun').innerText = new Set(FINAL_DATA.map(d => d.m)).size;
         }
 
-        // Mostrar unidades en la interfaz
+        // ====== LÓGICA DEL MODAL DE ESTRATOS ======
+        function openStratumModal(estrato) {
+            const modal = document.getElementById('stratumModal');
+            const title = document.getElementById('modalTitle');
+            const subtitle = document.getElementById('modalSubtitle');
+            const body = document.getElementById('modalBody');
+            
+            // Filtrar unidades por estrato y ordenar alfabéticamente
+            const units = FINAL_DATA.filter(d => d.e === estrato).sort((a, b) => a.m.localeCompare(b.m) || a.u.localeCompare(b.u));
+
+            // Configurar colores y título dependiendo del estrato
+            let colorClass = '';
+            let bgStyle = '';
+            if(estrato === 1) { 
+                colorClass = 'text-sky-500'; 
+                bgStyle = 'bg-white border-sky-200 text-slate-700 shadow-sm hover:border-sky-400'; 
+                title.innerHTML = `Unidades <span class="${colorClass}">Estrato 1</span>`; 
+            } else if(estrato === 2) { 
+                colorClass = 'text-yellow-500'; 
+                bgStyle = 'bg-white border-yellow-200 text-slate-700 shadow-sm hover:border-yellow-400'; 
+                title.innerHTML = `Unidades <span class="${colorClass}">Estrato 2</span>`; 
+            } else if(estrato === 3) { 
+                colorClass = 'text-red-500'; 
+                bgStyle = 'bg-white border-red-200 text-slate-700 shadow-sm hover:border-red-400'; 
+                title.innerHTML = `Unidades <span class="${colorClass}">Estrato 3</span>`; 
+            } else { 
+                colorClass = 'text-slate-500';
+                title.innerHTML = `Unidades Estrato ${estrato}`; 
+            }
+
+            subtitle.innerText = `Total: ${units.length} Unidades Encontradas`;
+
+            // Construir el contenido del Modal
+            if (units.length === 0) {
+                body.innerHTML = `
+                    <div class="flex flex-col items-center justify-center py-16 text-slate-400">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-16 h-16 mb-4 opacity-50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                        <p class="font-black text-lg uppercase tracking-widest">No hay unidades en este estrato</p>
+                    </div>`;
+            } else {
+                body.innerHTML = `
+                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                        ${units.map(u => `
+                            <div class="flex flex-col justify-between p-4 rounded-2xl border-2 transition-colors ${bgStyle}">
+                                <span class="text-[9px] font-black uppercase tracking-widest text-slate-400 mb-1 flex items-center gap-1">
+                                    <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                                    ${u.m}
+                                </span>
+                                <span class="font-black text-xs uppercase leading-tight text-slate-800">${u.u}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+
+            // Mostrar el Modal
+            modal.classList.add('show');
+            document.body.style.overflow = 'hidden'; // Evita que el fondo se mueva
+        }
+
+        function closeStratumModal() {
+            const modal = document.getElementById('stratumModal');
+            modal.classList.remove('show');
+            setTimeout(() => { document.body.style.overflow = ''; }, 300);
+        }
+
+        // Cierra el modal si haces clic fuera de la ventana blanca
+        document.getElementById('stratumModal').addEventListener('click', function(e) {
+            if (e.target === this) { closeStratumModal(); }
+        });
+
+        // ====== FIN LÓGICA DEL MODAL ======
+
+        // Mostrar unidades en la interfaz (Lista inferior por abecedario)
         function render() {
             const term = searchInput.value.toLowerCase();
             const filter = estratoFilter.value;
@@ -563,7 +676,12 @@ Santiago,C.S.R. LA BOCA,2`;
             listContainer.innerHTML = '';
 
             Object.entries(groups).forEach(([mun, units]) => {
-                const estratosInMun = [...new Set(units.map(u => u.e))].sort();
+                // ORDENAR UNIDADES: Mayor a menor estrato (3, 2, 1) y alfabéticamente
+                units.sort((a, b) => b.e - a.e || a.u.localeCompare(b.u));
+
+                // ORDENAR PUNTITOS DE COLORES: Para que también salgan Rojo, Amarillo, Celeste
+                const estratosInMun = [...new Set(units.map(u => u.e))].sort((a, b) => b - a);
+                
                 const card = document.createElement('div');
                 card.className = 'bg-white rounded-[2rem] shadow-sm border border-slate-100 transition-all group overflow-hidden';
                 
