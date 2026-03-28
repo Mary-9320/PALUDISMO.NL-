@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard de Estratificación de Paludismo NL - Datos Oficiales</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .accordion-content { transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1); overflow: hidden; }
+        .rotate-icon { transition: transform 0.3s ease; }
+        .is-active .rotate-icon { transform: rotate(90deg); }
+        .is-active .accordion-content { max-height: 10000px; padding-bottom: 2rem; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+
+    <div class="min-h-screen p-4 md:p-8">
+        <!-- Header -->
+        <header class="max-w-7xl mx-auto mb-6">
+            <div class="bg-white p-6 rounded-[2.5rem] shadow-sm border border-slate-100 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                <div class="flex items-center gap-5">
+                    <div class="w-14 h-14 bg-orange-600 rounded-2xl flex items-center justify-center shadow-lg shadow-orange-100">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl font-black text-slate-900 tracking-tight uppercase leading-none">
+                            Paludismo <span class="text-orange-600">Nuevo León</span>
+                        </h1>
+                    </div>
+                </div>
+                
+                <div class="flex flex-wrap items-center gap-3">
+                    <div class="bg-slate-50 rounded-2xl border border-slate-200 px-4 py-3 flex items-center gap-2 w-full md:w-64 focus-within:ring-2 ring-orange-500 transition-all">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                        <input id="searchInput" type="text" placeholder="Buscar municipio o unidad..." class="bg-transparent border-none outline-none w-full text-xs font-bold">
+                    </div>
+                    <select id="estratoFilter" class="bg-slate-900 text-white border-none rounded-2xl px-5 py-3 text-[10px] font-black shadow-lg outline-none cursor-pointer uppercase tracking-widest">
+                        <option value="all">TODOS LOS ESTRATOS</option>
+                        <option value="1">ESTRATO 1</option>
+                        <option value="2">ESTRATO 2</option>
+                        <option value="3">ESTRATO 3</option>
+                    </select>
+                </div>
+            </div>
+        </header>
+
+        <!-- Sección de Explicación de Estratos -->
+        <section class="max-w-7xl mx-auto mb-8">
+            <div class="bg-orange-600 p-1 text-center rounded-t-[2rem]">
+                <h2 class="text-white font-black text-sm uppercase tracking-[0.2em] py-2">Definición de Estratos</h2>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 bg-white p-6 rounded-b-[2rem] shadow-sm border border-slate-100">
+                <div class="flex flex-col p-4 rounded-2xl border-2 border-sky-100 bg-sky-50/30">
+                    <div class="bg-sky-500 text-white text-[10px] font-black py-1 px-3 rounded-md self-start mb-3 uppercase tracking-tighter">Estrato I</div>
+                    <h4 class="font-black text-slate-800 text-xs mb-2 uppercase tracking-tight">No Receptivo</h4>
+                    <div class="flex-grow space-y-2 text-[10px] text-slate-500 font-medium">
+                        <p>• Sin especies primarias de anofelinos.</p>
+                        <p>• Sin riesgo de transmisión.</p>
+                    </div>
+                </div>
+                <div class="flex flex-col p-4 rounded-2xl border-2 border-yellow-100 bg-yellow-50/30">
+                    <div class="bg-yellow-500 text-white text-[10px] font-black py-1 px-3 rounded-md self-start mb-3 uppercase tracking-tighter">Estrato II</div>
+                    <h4 class="font-black text-slate-800 text-xs mb-2 uppercase tracking-tight">Receptivo No Vulnerable</h4>
+                    <div class="flex-grow space-y-2 text-[10px] text-slate-600 font-medium">
+                        <p>• Presencia de anofelinos.</p>
+                        <p>• Sin casos registrados.</p>
+                        <p class="font-bold text-yellow-700 text-[9px]">Autóctonos: No, Importados: No</p>
+                    </div>
+                </div>
+                <div class="flex flex-col p-4 rounded-2xl border-2 border-red-100 bg-red-50/30">
+                    <div class="bg-red-600 text-white text-[10px] font-black py-1 px-3 rounded-md self-start mb-3 uppercase tracking-tighter">Estrato III</div>
+                    <h4 class="font-black text-slate-800 text-xs mb-2 uppercase tracking-tight">Riesgo Importación</h4>
+                    <div class="flex-grow space-y-2 text-[10px] text-slate-600 font-medium">
+                        <p>• Casos importados presentes.</p>
+                        <p>• Sin casos autóctonos.</p>
+                        <p>• Presencia de anofelinos.</p>
+                    </div>
+                </div>
+                <div class="flex flex-col p-4 rounded-2xl border-2 border-slate-200 bg-slate-50/30">
+                    <div class="bg-slate-800 text-white text-[10px] font-black py-1 px-3 rounded-md self-start mb-3 uppercase tracking-tighter">Estrato IV</div>
+                    <h4 class="font-black text-slate-800 text-xs mb-2 uppercase tracking-tight">Casos Autóctonos</h4>
+                    <div class="flex-grow space-y-2 text-[10px] text-slate-600 font-medium">
+                        <p>• Casos autóctonos confirmados.</p>
+                        <p>• Transmisión local activa.</p>
+                        <p>• Presencia de anofelinos.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- KPIs Calculados Dinámicamente -->
+        <section class="max-w-7xl mx-auto grid grid-cols-2 lg:grid-cols-5 gap-4 mb-8">
+            <div class="bg-white p-5 rounded-[2rem] shadow-sm border border-slate-100 flex flex-col justify-center">
+                <span class="text-[9px] text-slate-400 font-black uppercase block mb-1">UNIDADES DE SALUD</span>
+                <p id="statTotal" class="text-3xl font-black text-slate-900 leading-none">0</p>
+            </div>
+            <div class="bg-white p-5 rounded-[2rem] shadow-sm border border-slate-100 border-b-4 border-b-sky-400">
+                <p class="text-[9px] text-sky-500 font-black uppercase mb-1">Estrato 1</p>
+                <p id="statE1" class="text-xl font-black text-sky-600">0</p>
+            </div>
+            <div class="bg-white p-5 rounded-[2rem] shadow-sm border border-slate-100 border-b-4 border-b-yellow-400">
+                <p class="text-[9px] text-yellow-500 font-black uppercase mb-1">Estrato 2</p>
+                <p id="statE2" class="text-xl font-black text-yellow-600">0</p>
+            </div>
+            <div class="bg-white p-5 rounded-[2rem] shadow-sm border border-slate-100 border-b-4 border-b-red-500">
+                <p class="text-[9px] text-red-500 font-black uppercase mb-1">Estrato 3</p>
+                <p id="statE3" class="text-xl font-black text-red-600">0</p>
+            </div>
+            <div class="bg-white p-5 rounded-[2rem] shadow-sm border border-slate-100 flex items-center gap-3">
+                <div class="w-10 h-10 bg-indigo-50 rounded-xl flex items-center justify-center text-indigo-400">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                </div>
+                <div>
+                    <p class="text-[9px] text-indigo-400 font-black uppercase leading-tight">Municipios</p>
+                    <p id="statMun" class="text-xl font-black text-slate-800">0</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Directorio Municipal -->
+        <main id="municipioList" class="max-w-7xl mx-auto space-y-3 pb-20"></main>
+    </div>
+
+    <script>
+        // =====================================================================
+        // DATOS COMPLETOS INCORPORADOS
+        // =====================================================================
+        const CSV_CONTENT = `MUNICIPIO,UNIDAD,ESTRATO
+Abasolo,C.S.U. ABASOLO,1
+Agualeguas,C.S.U. AGUALEGUAS,1
+Agualeguas,C.S.R. LA ESCONDIDA,1
+Agualeguas,C.S.R. LOS GARZA,1
+Agualeguas,C.S.R. LOS NOGALES,1
+Agualeguas,C.S.R. RANCHO NUEVO,1
+Allende,C.S.U. COL. LIVAS VILLARREAL,1
+Allende,C.S.R. EL PORVENIR,1
+Allende,C.S.R. SAN ANTONIO,1
+Anáhuac,CENTRO DE SALUD CON SERVICIOS AMPLIADOS  ANÁHUAC,1
+Anáhuac,CENTRO DE SALUD BICENTENARIO,1
+Anáhuac,C.S.R. COLOMBIA,1
+Anáhuac,C.S.U. ESTACIÓN RODRÍGUEZ,1
+Anáhuac,C.S.R. SALINILLAS,1
+Anáhuac,C.S.U. INDEPENDENCIA,1
+Apodaca,C.S.U. NOVA APODACA,1
+Apodaca,C.S.U. ARTEMIO TREVIÑO,1
+Apodaca,C.S.U. COSMOPOLIS,1
+Apodaca,C.S.U. LOMAS DE LA PAZ,1
+Apodaca,C.S.U. LOMAS DEL PEDREGAL,1
+Apodaca,C.S.U. MOISÉS SAENZ,1
+Apodaca,C.S.U. NORIA,1
+Apodaca,C.S.U. PRADOS DE SANTA ROSA,1
+Apodaca,C.S.U. PUEBLO NUEVO,1
+Apodaca,C.S.U. ROBLES,1
+Apodaca,C.S.U. SAN ISIDRO,1
+Apodaca,C.S.U. VIVIENDA DIGNA,1
+Apodaca,CENTRO DE SALUD METROPLEX,1
+Apodaca,UNIDAD DE SALUD INTEGRAL PARA PERSONAS TRANS,1
+Aramberri,C.S.R. ESCONDIDA,1
+Aramberri,C.S.R. JOYA DE BOCACELLI,1
+Aramberri,C.S.R. LA TRINIDAD,1
+Aramberri,C.S.R. LAMPACITOS,1
+Aramberri,C.S.R. PUERTO BAJO,1
+Aramberri,C.S.R. SAN RAFAEL DE LOS CORTEZ,1
+Aramberri,C.S.R. SANDIA EL GRANDE,1
+Aramberri,C.S.R. SOLEDAD,1
+Aramberri,C.S.U. ARAMBERRI,1
+Aramberri,C.S.U. LA ASCENSIÓN,1
+Cadereyta Jiménez,C.S.R. EJIDO TEPEHUAJE,1
+Cadereyta Jiménez,C.S.R. HACIENDA REFUGIO,1
+Cadereyta Jiménez,C.S.R. SANTA ISABEL Y DOLORES,1
+Cerralvo,C.S.U. CERRALVO,1
+Cerralvo,HOSPITAL GENERAL DE CERRALVO,1
+China,CENTRO DE SALUD CHINA,1
+China,C.S.R. MORONES PRIETO,1
+Ciénega de Flores,C.S.U. CIÉNEGA DE FLORES,1
+Ciénega de Flores,C.S.U. VILLAS DE ALCALA,1
+Doctor  González,CENTRO DE SALUD DR.GONZÁLEZ,1
+Doctor Arroyo,C.S.R. ACUÑA,1
+Doctor Arroyo,C.S.R. ÁLVARO OBREGÓN,1
+Doctor Arroyo,C.S.R. AMARO,1
+Doctor Arroyo,C.S.R. CARMEN DE LA LAJA,1
+Doctor Arroyo,C.S.R. COLORADAS,1
+Doctor Arroyo,C.S.R. CRUZ DE ELORZA,1
+Doctor Arroyo,C.S.R. EL CANELO,1
+Doctor Arroyo,C.S.R. EL CARMEN,1
+Doctor Arroyo,C.S.R. EL CHARQUILLO,1
+Doctor Arroyo,C.S.R. EL TECOLOTE,1
+Doctor Arroyo,C.S.R. ESCONDIDA DE ARZOLA,1
+Doctor Arroyo,C.S.R. LA BOLSA,1
+Doctor Arroyo,C.S.R. LA CHIRIPA,1
+Doctor Arroyo,C.S.R. LA YERBA,1
+Doctor Arroyo,C.S.R. LAGUNITA DE CASTILLO,1
+Doctor Arroyo,C.S.R. LOS MEDINA,1
+Doctor Arroyo,C.S.R. PALMA GORDA,1
+Doctor Arroyo,C.S.R. PRESA DE MALTOS,1
+Doctor Arroyo,C.S.R. PUERTO DE DOLORES,1
+Doctor Arroyo,C.S.R. PUERTO DEL AIRE,1
+Doctor Arroyo,C.S.R. SAN ANTONIO PEÑA NEVADA,1
+Doctor Arroyo,C.S.R. SAN CAYETANO DE VACAS,1
+Doctor Arroyo,C.S.R. SAN IGNACIO DE TORRES,1
+Doctor Arroyo,C.S.R. SAN JUAN DE LA CRUZ,1
+Doctor Arroyo,C.S.R. SAN PABLO DE RUEDAS,1
+Doctor Arroyo,C.S.R. SAN PEDRO DE RUEDAS,1
+Doctor Arroyo,C.S.R. SAN RAMÓN DE MARTÍNEZ,1
+Doctor Arroyo,C.S.R. SANTA ANA,1
+Doctor Arroyo,C.S.R. SANTA MARÍA,1
+Doctor Arroyo,C.S.R. SANTA RITA,1
+Doctor Arroyo,C.S.R. TAPONA DE CAMARILLO,1
+Doctor Arroyo,C.S.U. DR. ARROYO,1
+Doctor Coss,C.S.U. DR. COSS,1
+El Carmen,C.S.U. EL CARMEN,1
+El Carmen,C.S.U. ALIANZA REAL EL CARMEN,1
+El Carmen,C.S.U. EL JARAL,1
+El Carmen,C.S.U. VILLAS DEL ARCO,1
+Galeana,C.S.R. 18 DE MARZO,1
+Galeana,C.S.R. BOCA DEL REFUGIO,1
+Galeana,C.S.R. CARBONERA,1
+Galeana,C.S.R. CIÉNEGA DEL TORO,1
+Galeana,C.S.R. EL CARMEN,1
+Galeana,C.S.R. EL CASTILLO,1
+Galeana,C.S.R. EL ORITO,1
+Galeana,C.S.R. EL POTOSI,1
+Galeana,C.S.R. LA HEDIONDILLA,1
+Galeana,C.S.R. LA LAGUNA,1
+Galeana,C.S.R. LA PAZ,1
+Galeana,C.S.R. LOS POCITOS,1
+Galeana,C.S.R. PABLILLO,1
+Galeana,C.S.R. PUERTO MÉXICO,1
+Galeana,C.S.R. REFUGIO DE LOS IBARRA,1
+Galeana,C.S.R. SAN IGNACIO DE TEXAS,1
+Galeana,C.S.R. SAN JOSÉ DE LA MARTHA,1
+Galeana,C.S.R. SAN JOSÉ DE RAÍCES,1
+Galeana,C.S.R. SAN PABLO CONGREGACIÓN,1
+Galeana,C.S.R. SANTA CLARA DE CIÉNEGA,1
+Galeana,C.S.R. SANTA CLARA DE GONZÁLEZ,1
+Galeana,C.S.R. SANTA MARIA DE RAMOS,1
+Galeana,C.S.U. GALEANA,1
+Galeana,C.S.U. SAN RAFAEL,1
+Galeana,HOSPITAL GENERAL GALEANA,1
+García,C.S.R. ICAMOLE,1
+García,C.S.U. LAS PALMAS,1
+García,C.S.R. RINCONADA,1
+General Bravo,C.S.U. GENERAL BRAVO,1
+General Escobedo,C.S.U. EX-HACIENDA EL CANADA,1
+General Escobedo,C.S.U. CELESTINO GASCA,1
+General Escobedo,C.S.U. FOMERREY IX,1
+General Escobedo,C.S.U. BELISARÍO DOMÍNGUEZ,1
+General Escobedo,C.S.U. SAN MIGUEL,1
+General Terán,C.S.U. CITRICULTORES,1
+General Terán,C.S.R. EL LLANO,1
+General Terán,C.S.U. GENERAL TERÁN,1
+General Terán,C.S.R. GUADALUPE DE LA JOYA,1
+General Terán,C.S.R. LA BRISA,1
+General Terán,C.S.R. LAS ANACUITAS,1
+General Terán,C.S.R. SAN JUAN DE VAQUERIAS,1
+General Terán,C.S.R. SAN PEDRO,1
+General Treviño,C.S.U. GENERAL TREVIÑO,1
+General Zaragoza,C.S.R. EL REFUGIO,1
+General Zaragoza,C.S.R. LA SIBERIA,1
+General Zaragoza,C.S.R. SAN FRANCISCO,1
+General Zaragoza,C.S.R. TEPOZANES,1
+General Zaragoza,C.S.U. GENERAL ZARAGOZA,1
+General Zuazua,C.S.U. CARRIZALEJO,1
+General Zuazua,C.S.U. REAL DE PALMAS,1
+General Zuazua,C.S.U. ZUAZUA,1
+Guadalupe,C.S.U. ACAPULCO,1
+Guadalupe,C.S.U. AGUA NUEVA,1
+Guadalupe,C.S.U. ALMAGUER,1
+Guadalupe,C.S.U. CAÑADA BLANCA,1
+Guadalupe,C.S.U. CERRO DE LA SILLA,1
+Guadalupe,C.S.U. CRISPIN TREVIÑO,1
+Guadalupe,C.S.U. ESCAMILLA,1
+Guadalupe,C.S.U. FOMERREY 3,1
+Guadalupe,C.S.U. MIXCOAC,1
+Guadalupe,C.S.U. NIÑOS HÉROES,1
+Guadalupe,C.S.U. ZERTUCHE,1
+Guadalupe,CENTRO DE  SALUD TIERRA PROPIA,1
+Guadalupe,CENTRO DE SALUD  LOS ENCINOS,1
+Guadalupe,CENTRO DE SALUD  VALLE SOLEADO,1
+Guadalupe,CENTRO DE SALUD  VILLA OLIMPICA,1
+Hidalgo,C.S.U. HIDALGO,1
+Hidalgo,C.S.U. HIDALGO 2,1
+Higueras,CENTRO DE SALUD HIGUERAS,1
+Hualahuises,CENTRO DE SALUD  HUALAHUISES,1
+Iturbide,C.S.R. EL MADROÑO,1
+Iturbide,C.S.R. PURISIMA,1
+Iturbide,C.S.U. ITURBIDE,1
+Juárez,C.S.U. EJIDO JUÁREZ ,1
+Juárez,C.S.U. LA ESPERANZA,1
+Juárez,C.S.U. LOS NARANJOS,1
+Juárez,C.S.U. LOS REYES,1
+Juárez,C.S.U. MONTE KRISTAL,1
+Juárez,CENTRO DE SALUD  BENITO JUÁREZ,1
+Juárez,HOSPITAL GENERAL DE JUÁREZ ,1
+Lampazos de Naranjo,C.S.R. HORCONES,1
+Lampazos de Naranjo,C.S.U. LA LOMA,1
+Lampazos de Naranjo,C.S.U. LAMPAZOS DE NARANJO,1
+Linares,C.S.R. CAJA PINTA,1
+Linares,C.S.U. CAMACHITO,1
+Linares,C.S.R. CARMEN DE LOS ELIZONDO,1
+Linares,C.S.R. CERRO PRIETO,1
+Linares,C.S.R. EL PUERTO,1
+Linares,C.S.R. GATOS GUEROS,1
+Linares,C.S.R. HACIENDA GUADALUPE,1
+Linares,CENTRO DE SALUD IGNACIO ZARAGOZA,1
+Linares,C.S.R. JESÚS MARÍA,1
+Linares,C.S.R. LA REFORMA,1
+Linares,C.S.U. LINARES,1
+Linares,C.S.R. LOMA ALTA,1
+Linares,C.S.U. INFONAVIT MORONES PRIETO,1
+Linares,C.S.U. PROVILEON,1
+Linares,C.S.R. RÍO VERDE,1
+Linares,C.S.R. SAN CRISTÓBAL,1
+Linares,C.S.R. SAN FRANCISCO TENAMAXTLE,1
+Linares,C.S.R. SAN JACINTO,1
+Linares,C.S.R. SAN JULIÁN,1
+Linares,C.S.R. SAN RAFAEL,1
+Los Herreras,CENTRO DE SALUD LOS HERRERAS,1
+Los Ramones,C.S.R. EL CARRIZO,1
+Los Ramones,C.S.R. GARZA GONZÁLEZ,1
+Los Ramones,CENTRO DE  SALUD LOS RAMONES,1
+Los Ramones,C.S.R. SAN ISIDRO,1
+Marín,C.S.U. MARÍN,1
+Melchor Ocampo,C.S.U. MELCHOR OCAMPO,1
+Mier y Noriega,C.S.R. CERROS BLANCOS,1
+Mier y Noriega,C.S.R. COLONIA SAN ISIDRO,1
+Mier y Noriega,C.S.R. EL GALLITO,1
+Mier y Noriega,C.S.R. SAN RAFAEL DE MARTÍNEZ,1
+Mier y Noriega,C.S.R. TAPONA MOREÑA,1
+Mier y Noriega,C.S.U. MIER Y NORIEGA,1
+Mina,C.S.U. MINA,1
+Montemorelos,C.S.R. CONGREGACIÓN CALLES,1
+Montemorelos,C.S.R. EL FRAILE,1
+Montemorelos,C.S.R. EL GALEME,1
+Montemorelos,C.S.R. EL TORO,1
+Montemorelos,C.S.U. INFONAVIT,1
+Montemorelos,C.S.R. PUEBLO ESCOBEDO,1
+Montemorelos,C.S.R. SAN AGUSTÍN DE LOS ARROYOS,1
+Montemorelos,HOSPITAL GENERAL DE MONTEMORELOS,1
+Monterrey,CENTRO DE SALUD BUENOS AIRES,1
+Monterrey,C.S.U. GARZA NIETO,1
+Monterrey,C.S.U. TOPO CHICO,1
+Monterrey,C.S.U. NUEVA MORELOS,1
+Monterrey,C.S.U. ALIANZA B,1
+Monterrey,C.S.U. ÁLVARO OBREGÓN,1
+Monterrey,C.S.U. AZTLÁN,1
+Monterrey,C.S.U. CONSTITUYENTES DEL 57,1
+Monterrey,C.S.U. EL PORVENIR,1
+Monterrey,C.S.U. FERROCARRILERA,1
+Monterrey,C.S.U. FRANCISCO VILLA,1
+Monterrey,C.S.U. LA ESPERANZA,1
+Monterrey,C.S.U. LOS ALTOS,1
+Monterrey,C.S.U. MUNICIPAL,1
+Monterrey,C.S.U. SAN BERNABE,1
+Monterrey,C.S.U. SAN BERNABE II,1
+Monterrey,C.S.U. SANTA CRUZ,1
+Monterrey,C.S.U. BURÓCRATAS MUNICIPALES,1
+Monterrey,C.S.U. CERRO DE LA CAMPANA,1
+Monterrey,C.S.U. FOMERREY XXI,1
+Monterrey,C.S.U. LA REPÚBLICA,1
+Monterrey,C.S.U. REVOLUCIÓN PROLETARIA,1
+Monterrey,CENTRO DE SALUD ARTURO B. DE LA GARZA,1
+Monterrey,CENTRO DE SALUD CANTERAS Y ALTAMIRA,1
+Monterrey,CENTRO DE SALUD SIERRA VENTANA,1
+Parás,C.S.R. CINCO DE MAYO,1
+Parás,C.S.U. PARÁS,1
+Pesquería,CENTRO DE SALUD  COLINAS DEL AEROPUERTO,1
+Pesquería,C.S.U. CROC PESQUERÍA,1
+Pesquería,C.S.R. SANTA MARÍA LA FLOREÑA,1
+Pesquería,C.S.U. LOMAS DE SAN MARTÍN,1
+Pesquería,C.S.U. VALLES DE SANTA MARÍA ,1
+Rayones,C.S.U. RAYONES,1
+Sabinas Hidalgo,C.S.U. BELLA VISTA,1
+Sabinas Hidalgo,C.S.U. ENRIQUE LOZANO,1
+Sabinas Hidalgo,C.S.U.  EULOGIO REYES,1
+Sabinas Hidalgo,C.S.R. GARZA AYALA,1
+Sabinas Hidalgo,C.S.U. HACIENDA LARRALDEÑA,1
+Sabinas Hidalgo,C.S.U. MARÍA LUISA,1
+Sabinas Hidalgo,C.S.U. NOGALAR,1
+Sabinas Hidalgo,C.S.U. RAÚL CABALLERO,1
+Sabinas Hidalgo,C.S.R. SOMBRERETILLO,1
+Sabinas Hidalgo,HOSPITAL GENERAL DE SABINAS HIDALGO,1
+Salinas Victoria,C.S.U. EMILIANO ZAPATA,1
+Salinas Victoria,C.S.U. HUERTAS DE SAN MARIO,1
+Salinas Victoria,C.S.U. MISSION,1
+Salinas Victoria,C.S.U. SATÉLITE DEL NORTE,1
+San Nicolás de los Garza,C.S.U. CONSTITUYENTES DEL 17,1
+San Nicolás de los Garza,C.S.U. FRANCISCO VILLA,1
+San Nicolás de los Garza,C.S.U. AÑO DE JUÁREZ,1
+San Nicolás de los Garza,C.S.U. NUEVO MEZQUITAL,1
+San Nicolás de los Garza,C.S.U. ANDALUCÍA,1
+San Nicolás de los Garza,C.S.U. CARMEN ROMANO,1
+San Nicolás de los Garza,C.S.U. FOMERREY XIII,1
+San Nicolás de los Garza,C.S.U. FOMERREY XXX,1
+San Nicolás de los Garza,C.S.U. FOMERREY XXXIV,1
+San Pedro Garza García,C.S.U. BARRANCAS DEL PEDREGAL,1
+San Pedro Garza García,C.S.U. FOMERREY XXII,1
+San Pedro Garza García,CENTRO DE SALUD  LOS SAUCES,1
+San Pedro Garza García,CENTRO DE SALUD CON SERVICIOS AMPLIADOS SAN PEDRO GARZA GARCÍA,1
+Santa Catarina,C.S.U. ERMITA,1
+Santa Catarina,C.S.U. FOMERREY XXIX,1
+Santa Catarina,CENTRO DE SALUD JOSÉ LÓPEZ PORTILLO,1
+Santa Catarina,CENTRO DE SALUD FAMA,1
+Santa Catarina,C.S.U. PUERTA DEL SOL,1
+Santa Catarina,C.S.U. SAN FRANCISCO,1
+Santa Catarina,CENTRO DE SALUD  SAN GILBERTO,1
+Santa Catarina,C.S.U. SAN ISIDRO,1
+Santa Catarina,C.S.U. SANTA CATARINA,1
+Santa Catarina,C.S.U. TEPEYAC,1
+Santiago,C.S.R. CIÉNEGA DE GONZÁLEZ,1
+Santiago,C.S.R. LAGUNA DE SÁNCHEZ,1
+Santiago,C.S.U. SAN FRANCISCO,1
+Santiago,C.S.U. SAN PEDRO,1
+Vallecillo,C.S.R. COLORADOS DE ABAJO,1
+Vallecillo,C.S.R. EL ÁLAMO,1
+Vallecillo,C.S.U. VALLECILLO,1
+Villaldama,C.S.R. EL POTRERO,1
+Villaldama,C.S.U. ESTACIÓN VILLALDAMA,1
+Villaldama,C.S.R. SANTA FÉ,1
+Villaldama,C.S.U. VILLALDAMA,1
+Apodaca,C.S.U. MEZQUITAL,3
+Apodaca,C.S.U. FOMERREY 4,3
+Apodaca,C.S.U. SANTA ROSA,3
+Cadereyta Jiménez,CENTRO DE SALUD CADEREYTA,3
+Cadereyta Jiménez,C.S.U. GERÓNIMO TREVIÑO,3
+Cadereyta Jiménez,C.S.U. LÁZARO CÁRDENAS,3
+General Escobedo,C.S.U. PEDREGAL DEL TOPO CHICO,3
+Guadalupe,C.S.U. 20 DE NOVIEMBRE,3
+Guadalupe,C.S.U. CHINAMECA,3
+Guadalupe,CENTRO MÉDICO INSURGENTES,3
+Guadalupe,C.S.U. FOMERREY 19,3
+Guadalupe,C.S.U. FOMERREY 14,3
+Monterrey,C.S.U. CARACOL,3
+Monterrey,C.S.U. ESTANZUELA,3
+Monterrey,C.S.U. FOMERREY XLV,3
+Monterrey,C.S.U. TERMINAL,3
+Monterrey,C.S.U. TALLERES,3
+San Nicolás de los Garza,HOSPITAL METROPOLITANO,3
+San Nicolás de los Garza,C.S.U. MIGUEL ALEMÁN,3
+Allende,C.S.U. ALLENDE,2
+Allende,C.S.R. PASO HONDO,2
+Bustamante,C.S.U. BUSTAMANTE,2
+Cadereyta Jiménez,C.S.R. ESTACIÓN SAN JUAN,2
+Cadereyta Jiménez,C.S.U. CARLOS SALINAS DE GORTARI,2
+Cadereyta Jiménez,C.S.R. EJIDO BARRANQUITO,2
+Cadereyta Jiménez,C.S.R. EJIDO PALMITOS,2
+Doctor Arroyo,C.S.R. CERRITO DEL AIRE,2
+Doctor Arroyo,C.S.U. DOCTOR ARROYO B,2
+Doctor Arroyo,HOSPITAL GENERAL DOCTOR ARROYO,2
+García,C.S.U. COLINAS DEL RÍO,2
+García,C.S.U EL FRAILE,2
+General Escobedo,C.S.U. RÍO PESQUERIA,2
+General Escobedo,C.S.U. LA UNIDAD,2
+General Escobedo,C.S.U. LAS ENCINAS,2
+General Escobedo,C.S.U. LAS MALVINAS,2
+General Escobedo,C.S.U. NUEVA ESPERANZA,2
+General Zaragoza,C.S.R. JOYA DE ALARDIN,2
+General Zaragoza,C.S.R. JOYA DE SAN DIEGO,2
+Guadalupe,C.S.U. ATOYAC DE ÁLVAREZ,2
+Guadalupe,C.S.U. FOMERREY 18,2
+Guadalupe,C.S.U. FOMERREY 31,2
+Guadalupe,C.S.U. FOMERREY 7,2
+Guadalupe,C.S.U. LERMAS,2
+Guadalupe,C.S.U. NUEVO LEÓN,2
+Guadalupe,C.S.U. XOCHIMILCO,2
+Guadalupe,CENTRO DE SALUD TAMAULIPAS,2
+Guadalupe,HOSPITAL MATERNO INFANTIL,2
+Juárez,C.S.U. SALVADOR CHÁVEZ,2
+Linares,C.S.U. CONGREGACIÓN LA PETACA,2
+Linares,C.S.U. VILLASECA,2
+Linares,HOSPITAL GENERAL DE LINARES,2
+Montemorelos,C.S.U. MARTÍNEZ DOMÍNGUEZ,2
+Montemorelos,C.S.U. GIL DE LEYVA,2
+Montemorelos,C.S.U. LA LADRILLERA,2
+Monterrey,C.S.U. CROC B,2
+Monterrey,C.S.U. CROC A,2
+Monterrey,C.S.U. FOMERREY 113,2
+Monterrey,C.S.U. GRANJA SANITARIA,2
+Monterrey,C.S.U. RAFAEL BUELNA,2
+Monterrey,C.S.U. MADRE SELVA,2
+Monterrey,C.S.U. PLUTARCO ELIAS CALLES,2
+Monterrey,HOSPITAL TIERRA Y LIBERTAD,2
+Monterrey,C.S.U. ALIANZA A,2
+Monterrey,C.S.U. FOMERREY XXV,2
+Monterrey,C.S.U. SAN BERNABE XI,2
+Monterrey,C.S.U. SOLIDARIDAD,2
+Monterrey,C.S.U. LOS CRISTALES,2
+Monterrey,C.S.U. SAN ÁNGEL,2
+Monterrey,C.S.U. LOMA LARGA,2
+Monterrey,CENTRO DE SALUD PIO X,2
+Sabinas Hidalgo,C.S.U. FOVISSSTE,2
+Salinas Victoria,C.S.U. SALINAS VICTORIA,2
+San Nicolás de los Garza,C.S.U. PEÑA GUERRA,2
+Santiago,C.S.U. CIENEGUILLA,2
+Santiago,C.S.U. CERCADO ALAMEDA,2
+Santiago,C.S.R. EL BARRIAL,2
+Santiago,C.S.U. LOS RODRÍGUEZ,2
+Santiago,C.S.U. EL BARRO,2
+Santiago,C.S.U. HÉCTOR CABALLERO,2
+Santiago,C.S.R. LA BOCA,2`;
+
+        // Referencias DOM
+        const listContainer = document.getElementById('municipioList');
+        const searchInput = document.getElementById('searchInput');
+        const estratoFilter = document.getElementById('estratoFilter');
+
+        // Función para leer el CSV y convertir a formato de sistema
+        function parseCSV(text) {
+            const lines = text.split(/\r?\n/);
+            const data = [];
+
+            for (let i = 1; i < lines.length; i++) {
+                const line = lines[i].trim();
+                if (!line) continue;
+
+                const parts = line.split(/[;,](?=(?:(?:[^"]*"){2})*[^"]*$)/);
+
+                if (parts.length >= 3) {
+                    const mun = parts[0].replace(/^"|"$/g, '').trim();
+                    const un = parts[1].replace(/^"|"$/g, '').trim();
+                    const est = parseInt(parts[2].replace(/^"|"$/g, '').trim(), 10);
+
+                    if (mun && un && !isNaN(est)) {
+                        data.push({ m: mun, u: un, e: est });
+                    }
+                }
+            }
+            return data.sort((a,b) => a.m.localeCompare(b.m));
+        }
+
+        // Variable global que almacena todo
+        const FINAL_DATA = parseCSV(CSV_CONTENT);
+
+        // Actualizar KPIs con datos reales
+        function updateKPIs() {
+            document.getElementById('statTotal').innerText = FINAL_DATA.length;
+            document.getElementById('statE1').innerText = FINAL_DATA.filter(d => d.e === 1).length;
+            document.getElementById('statE2').innerText = FINAL_DATA.filter(d => d.e === 2).length;
+            document.getElementById('statE3').innerText = FINAL_DATA.filter(d => d.e === 3).length;
+            document.getElementById('statMun').innerText = new Set(FINAL_DATA.map(d => d.m)).size;
+        }
+
+        // Mostrar unidades en la interfaz
+        function render() {
+            const term = searchInput.value.toLowerCase();
+            const filter = estratoFilter.value;
+
+            const filtered = FINAL_DATA.filter(d => {
+                const matchSearch = d.m.toLowerCase().includes(term) || d.u.toLowerCase().includes(term);
+                const matchFilter = filter === 'all' || d.e === parseInt(filter);
+                return matchSearch && matchFilter;
+            });
+
+            // Agrupar por municipio
+            const groups = filtered.reduce((acc, curr) => {
+                if (!acc[curr.m]) acc[curr.m] = [];
+                acc[curr.m].push(curr);
+                return acc;
+            }, {});
+
+            listContainer.innerHTML = '';
+
+            Object.entries(groups).forEach(([mun, units]) => {
+                const estratosInMun = [...new Set(units.map(u => u.e))].sort();
+                const card = document.createElement('div');
+                card.className = 'bg-white rounded-[2rem] shadow-sm border border-slate-100 transition-all group overflow-hidden';
+                
+                let dotList = estratosInMun.map(e => {
+                    let color = e === 1 ? 'bg-sky-400' : e === 2 ? 'bg-yellow-400' : 'bg-red-500';
+                    return `<div class="w-2.5 h-2.5 rounded-full ${color}"></div>`;
+                }).join('');
+
+                card.innerHTML = `
+                    <button class="w-full flex items-center justify-between p-6 md:px-8 focus:outline-none toggle-btn">
+                        <div class="flex items-center gap-6 pointer-events-none">
+                            <div class="w-12 h-12 rounded-2xl bg-slate-50 text-slate-300 flex items-center justify-center font-black text-lg group-hover:bg-slate-900 group-hover:text-white transition-all">
+                                ${mun.charAt(0)}
+                            </div>
+                            <div class="text-left">
+                                <h3 class="font-black text-lg text-slate-800 uppercase leading-none mb-2 tracking-tight">${mun}</h3>
+                                <div class="flex items-center gap-3">
+                                    <span class="text-[9px] font-black bg-slate-100 text-slate-500 px-2.5 py-1 rounded-md uppercase">
+                                        ${units.length} Unidades
+                                    </span>
+                                    <div class="flex gap-1.5">${dotList}</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="w-9 h-9 rounded-xl bg-slate-50 text-slate-400 flex items-center justify-center rotate-icon transition-all">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                        </div>
+                    </button>
+                    <div class="accordion-content px-8 max-h-0 bg-white">
+                        <div class="h-px bg-slate-100 w-full mb-6"></div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                            ${units.map(u => {
+                                let style = '', tagStyle = '';
+                                if(u.e === 1) { style = 'bg-sky-50 border-sky-300 text-sky-700'; tagStyle = 'bg-sky-500 text-white'; }
+                                else if(u.e === 2) { style = 'bg-yellow-50 border-yellow-400 text-yellow-700'; tagStyle = 'bg-yellow-500 text-white'; }
+                                else if(u.e === 3) { style = 'bg-red-50 border-red-300 text-red-700'; tagStyle = 'bg-red-600 text-white'; }
+                                return `
+                                    <div class="flex flex-col justify-between p-5 rounded-2xl border-2 ${style}">
+                                        <div class="mb-4">
+                                            <span class="text-xs font-black uppercase leading-tight tracking-tight">${u.u}</span>
+                                        </div>
+                                        <div class="self-start px-3.5 py-1.5 rounded-lg font-black text-[9px] uppercase tracking-tighter shadow-sm ${tagStyle}">
+                                            ESTRATO ${u.e}
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+
+                const btn = card.querySelector('.toggle-btn');
+                btn.onclick = () => {
+                    const isActive = card.classList.contains('is-active');
+                    document.querySelectorAll('.is-active').forEach(el => {
+                        if (el !== card) {
+                            el.classList.remove('is-active');
+                            el.querySelector('.accordion-content').style.maxHeight = null;
+                        }
+                    });
+                    card.classList.toggle('is-active');
+                    const content = card.querySelector('.accordion-content');
+                    if (card.classList.contains('is-active')) {
+                        content.style.maxHeight = content.scrollHeight + 100 + "px";
+                    } else { content.style.maxHeight = null; }
+                };
+                listContainer.appendChild(card);
+            });
+        }
+
+        // Iniciar
+        searchInput.oninput = render;
+        estratoFilter.onchange = render;
+        window.onload = () => {
+            updateKPIs();
+            render();
+        };
+    </script>
+</body>
+</html>
